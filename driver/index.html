@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>if(location.protocol==='http:'&&!/^(localhost|127\.)/.test(location.hostname))location.replace('https:'+location.href.slice(5));</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sunrise Driver</title>
+<meta name="theme-color" content="#1E3A8A">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="../icons/favicon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="../icons/apple-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sunrise Driver">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overscroll-behavior:none;background:#EFF4FF;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;color:#0f172a}
+  #erp{position:fixed;inset:0;width:100%;height:100%;border:0;display:block;background:#fff}
+  body.bar #erp{top:52px;height:calc(100% - 52px)}
+  .layer{position:fixed;inset:0;z-index:5;background:#EFF4FF;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;overflow:auto}
+  .crest{width:86px;height:86px;border-radius:50%;background:#fff;border:3px solid #C9A24C;overflow:hidden}.crest img{width:100%;height:100%}
+  h1{font:700 22px system-ui;margin:12px 0 2px;color:#1E3A8A}.sub{font-size:15px;color:#475569}
+  .bus{font-size:46px;margin-top:14px}
+  .spin{width:34px;height:34px;border-radius:50%;border:4px solid #c7d2fe;border-top-color:#1E3A8A;margin:16px auto 0;animation:r .9s linear infinite}@keyframes r{to{transform:rotate(360deg)}}
+  .btn{display:block;width:100%;max-width:360px;border:0;border-radius:14px;padding:16px;font:800 18px system-ui;margin-top:12px;text-decoration:none;cursor:pointer}
+  .go{background:#1E3A8A;color:#fff}.gh{background:#fff;color:#1E3A8A;border:2px solid #c7d2fe}
+  .msg{font-size:15px;color:#b91c1c;font-weight:700;margin-top:12px;max-width:360px}
+  .hide{display:none!important}
+  #ibar{position:fixed;top:0;left:0;right:0;height:52px;z-index:4;display:flex;align-items:center;justify-content:center;gap:10px;background:#1E3A8A;color:#fff;font-size:15px;padding:0 10px}
+  #ibar button{background:#FBBF24;color:#1e293b;border:0;border-radius:999px;padding:9px 16px;font:800 15px system-ui}
+  #ibar .x{background:none;color:#fff;font-size:22px;padding:0 6px}
+</style>
+</head>
+<body>
+<iframe id="erp" title="Sunrise Driver" referrerpolicy="no-referrer-when-downgrade"></iframe>
+<div class="layer" id="splash">
+  <div class="crest"><img src="../icons/icon-192.png" alt=""></div>
+  <h1>Sunrise Public School</h1><div class="sub">Van / Bus · Driver</div>
+  <div class="bus">🚌</div>
+  <div id="wait"><div class="spin"></div><div class="sub" id="txt" style="margin-top:10px;">Opening…</div></div>
+  <div id="chrome" class="hide" style="width:100%;max-width:360px;">
+    <div class="msg" style="color:#1E3A8A;">Open this page in Chrome to install the app on your phone.<br>ಈ ಪುಟವನ್ನು Chrome ನಲ್ಲಿ ತೆರೆಯಿರಿ · इसे Chrome में खोलें</div>
+    <a class="btn go" id="chromeGo" href="#">🌐 Open in Chrome</a>
+    <button class="btn gh" id="chromeSkip" type="button">Continue here</button>
+  </div>
+  <div id="bad" class="hide" style="width:100%;max-width:360px;"><div class="msg" id="badTxt"></div><button class="btn go" id="retry" type="button">🔄 Try again</button></div>
+</div>
+<div id="ibar" class="hide"><span>📲 Install the driver app</span><button id="ibGo" type="button">Install</button><button class="x" id="ibX" type="button" aria-label="Close">×</button></div>
+<script>
+(function () {
+  'use strict';
+  var EXEC = 'https://script.google.com/a/~/macros/s/AKfycbxltOY6KbJIG5eDN0XyULy0jqXvOGA44ztKfYPsz7aX0259KDqkI-Ymq3vj8GBQnnmm/exec';   // /a/~/ form: no Google account switch (/u/1/) — no "Sorry, unable to open the file"
+  var $ = function (id) { return document.getElementById(id); };
+  var store = function (k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
+  var q = new URLSearchParams(location.search), K = (q.get('k') || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 64);
+  if (K) store('sunDrvK', K); else K = store('sunDrvK') || '';
+  if (K && !q.get('k')) { try { history.replaceState(null, '', '?k=' + K); } catch (e) {} }   // the installed app opens without ?k= — the saved link is used
+  var ua = navigator.userAgent || '', isAndroid = /Android/i.test(ua);
+  var brands = ((navigator.userAgentData && navigator.userAgentData.brands) || []).map(function (b) { return b.brand; });
+  var realChrome = brands.indexOf('Google Chrome') > -1 || brands.indexOf('Microsoft Edge') > -1;
+  var inApp = /FBAN|FBAV|FB_IAB|Instagram|WhatsApp|; wv\)|GSA\//i.test(ua) || brands.indexOf('Android WebView') > -1 || (isAndroid && !realChrome && brands.length > 0 && !/SamsungBrowser|Firefox|OPR|EdgA|MiuiBrowser|HeyTap|VivoBrowser/i.test(ua));
+  var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  var frame = $('erp'), shownOnce = false, tries = 0, slow = null, url = '';
+  function bad(m) { $('wait').classList.add('hide'); $('bad').classList.remove('hide'); $('badTxt').textContent = m; $('splash').classList.remove('hide'); }
+  function open() {
+    if (!K) return bad('This link is not complete. Please ask the school office for your driver link.');
+    if (!navigator.onLine) return bad('No internet. Please switch on mobile data and tap Try again.');
+    $('bad').classList.add('hide'); $('wait').classList.remove('hide');
+    url = EXEC + '?for=driver&k=' + K + (tries ? '&_r=' + Date.now() : '');
+    clearTimeout(slow); slow = setTimeout(function () { if (shownOnce) return; if (tries < 2) { tries++; open(); } else bad('Could not open right now. Please tap Try again.'); }, 20000);
+    frame.src = url;
+  }
+  window.addEventListener('message', function (ev) {
+    if (!/^https:\/\/([a-z0-9-]+\.)*(googleusercontent|google)\.com$/.test(ev.origin || '')) return;
+    if ((ev.data || {}).sunriseShown) { shownOnce = true; clearTimeout(slow); $('splash').classList.add('hide'); }
+  });
+  $('retry').onclick = function () { tries = 0; open(); };
+  window.addEventListener('online', function () { if (!shownOnce) { tries = 0; open(); } });
+  /* 📲 install: Chrome gives the button; WhatsApp's own browser cannot install, so it says "Open in Chrome" first */
+  var deferred = null;
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; if (!standalone && store('sunDrvNoBar') !== '1') { $('ibar').classList.remove('hide'); document.body.classList.add('bar'); } });
+  $('ibGo').onclick = function () { if (!deferred) return; deferred.prompt(); deferred.userChoice.then(function () { deferred = null; $('ibar').classList.add('hide'); document.body.classList.remove('bar'); }); };
+  $('ibX').onclick = function () { store('sunDrvNoBar', '1'); $('ibar').classList.add('hide'); document.body.classList.remove('bar'); };
+  window.addEventListener('appinstalled', function () { $('ibar').classList.add('hide'); document.body.classList.remove('bar'); });
+  if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js', { scope: './' }); } catch (e) {} }
+  if (inApp && isAndroid && !standalone) {
+    $('wait').classList.add('hide'); $('chrome').classList.remove('hide');
+    $('chromeGo').href = 'intent://' + location.host + location.pathname + '?k=' + K + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(location.href) + ';end';
+    $('chromeSkip').onclick = function () { $('chrome').classList.add('hide'); open(); };
+  } else open();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "id": "/driver/",
+  "name": "Sunrise Driver",
+  "short_name": "Sunrise Driver",
+  "description": "Van and bus list of Sunrise Public School",
+  "start_url": "/driver/?source=app",
+  "scope": "/driver/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#EFF4FF",
+  "theme_color": "#1E3A8A",
+  "icons": [
+    { "src": "../icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "../icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "../icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
