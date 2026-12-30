@@ -67,7 +67,7 @@
     if (!K) return bad('This link is not complete. Please ask the school office for your driver link.');
     if (!navigator.onLine) return bad('No internet. Please switch on mobile data and tap Try again.');
     $('bad').classList.add('hide'); $('wait').classList.remove('hide');
-    url = EXEC + '?for=driver&k=' + K + (tries ? '&_r=' + Date.now() : '');
+    url = EXEC + '?for=driver&app=o&k=' + K + (tries ? '&_r=' + Date.now() : '');
     clearTimeout(slow); slow = setTimeout(function () { if (shownOnce) return; if (tries < 2) { tries++; open(); } else bad('Could not open right now. Please tap Try again.'); }, 20000);
     frame.src = url;
   }
