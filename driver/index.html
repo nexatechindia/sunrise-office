@@ -64,16 +64,16 @@
   var frame = $('erp'), shownOnce = false, tries = 0, slow = null, url = '';
   function bad(m) { $('wait').classList.add('hide'); $('bad').classList.remove('hide'); $('badTxt').textContent = m; $('splash').classList.remove('hide'); }
   function open() {
-    if (!K) return bad('This link is not complete. Please ask the school office for your driver link.');
     if (!navigator.onLine) return bad('No internet. Please switch on mobile data and tap Try again.');
     $('bad').classList.add('hide'); $('wait').classList.remove('hide');
-    url = EXEC + '?for=driver&app=o&k=' + K + (tries ? '&_r=' + Date.now() : '');
+    url = EXEC + '?for=driver&app=o' + (K ? '&k=' + K : '') + (tries ? '&_r=' + Date.now() : '');   // 🚐 2.9-308 no k = the one common link (choose the van + PIN)
     clearTimeout(slow); slow = setTimeout(function () { if (shownOnce) return; if (tries < 2) { tries++; open(); } else bad('Could not open right now. Please tap Try again.'); }, 20000);
     frame.src = url;
   }
   window.addEventListener('message', function (ev) {
     if (!/^https:\/\/([a-z0-9-]+\.)*(googleusercontent|google)\.com$/.test(ev.origin || '')) return;
     if ((ev.data || {}).sunriseShown) { shownOnce = true; clearTimeout(slow); $('splash').classList.add('hide'); }
+    if (typeof (ev.data || {}).sunDrvK === 'string') { K = ev.data.sunDrvK.replace(/[^A-Za-z0-9]/g, '').slice(0, 64); store('sunDrvK', K); try { history.replaceState(null, '', K ? '?k=' + K : location.pathname); } catch (e) {} }   // the van the driver chose (or 🔄 Change van)
   });
   $('retry').onclick = function () { tries = 0; open(); };
   window.addEventListener('online', function () { if (!shownOnce) { tries = 0; open(); } });
@@ -86,7 +86,7 @@
   if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js', { scope: './' }); } catch (e) {} }
   if (inApp && isAndroid && !standalone) {
     $('wait').classList.add('hide'); $('chrome').classList.remove('hide');
-    $('chromeGo').href = 'intent://' + location.host + location.pathname + '?k=' + K + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(location.href) + ';end';
+    $('chromeGo').href = 'intent://' + location.host + location.pathname + (K ? '?k=' + K : '') + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(location.href) + ';end';
     $('chromeSkip').onclick = function () { $('chrome').classList.add('hide'); open(); };
   } else open();
 })();
